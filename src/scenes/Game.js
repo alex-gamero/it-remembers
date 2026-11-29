@@ -7,6 +7,7 @@ import Boss from '../entities/Boss.js';
 import { Recorder } from '../systems/Recorder.js';
 import { Predictor } from '../systems/Predictor.js';
 import { Deck, CARDS } from '../systems/Deck.js';
+import { audio } from '../systems/Audio.js';
 
 // Arrow keys shoot. Holding two arrows shoots diagonally.
 function arrowAngle(keys) {
@@ -85,6 +86,10 @@ export default class Game extends Phaser.Scene {
     });
 
     this.time.delayedCall(350, () => this.boss.say(this.openingLine(cursed), 2600));
+
+    audio.stopMusic();
+    audio.play('fightStart');
+    this.time.delayedCall(1100, () => { if (!this.isOver) audio.playMusic(1); });
   }
 
   openingLine(cursed) {
@@ -131,6 +136,7 @@ export default class Game extends Phaser.Scene {
       this.firePlayerBullet(from, angle - 0.16 * pair);
     }
     this.recorder.recordShot();
+    audio.play('shoot');
   }
 
   firePlayerBullet(from, angle) {
@@ -153,6 +159,7 @@ export default class Game extends Phaser.Scene {
     bit.body.setSize(3, 3);
     bit.setDepth(3001);
     this.physics.velocityFromRotation(angle, speed, bit.body.velocity);
+    audio.play('bits');
   }
 
   spawnVirus(x, y) {
@@ -166,6 +173,7 @@ export default class Game extends Phaser.Scene {
     virus.setAlpha(0);
     this.tweens.add({ targets: virus, alpha: 1, duration: 200 });
     this.burst(x, y, 5, COLORS.red);
+    audio.play('virus');
   }
 
   updateViruses(time) {
@@ -217,6 +225,7 @@ export default class Game extends Phaser.Scene {
     if (!bullet.active) return;
     this.burst(bullet.x, bullet.y, 3, COLORS.white);
     bullet.disableBody(true, true);
+    audio.play('bossHit');
     this.boss.takeDamage(bullet.damage || 1, this.time.now);
   }
 
@@ -224,6 +233,7 @@ export default class Game extends Phaser.Scene {
     if (!bullet.active || !virus.active) return;
     bullet.disableBody(true, true);
     virus.health -= bullet.damage || 1;
+    audio.play('bossHit');
     virus.setTintFill(COLORS.white);
     this.time.delayedCall(50, () => virus.clearTint());
     if (virus.health <= 0) this.killVirus(virus, true);
@@ -244,11 +254,13 @@ export default class Game extends Phaser.Scene {
     const result = this.player.hurt(this.time.now);
     if (!result) return false;
     if (result === 'blocked') {
+      audio.play('shield');
       this.burst(this.player.x, this.player.y, 12, COLORS.light);
       this.cameras.main.flash(100, 190, 230, 255);
       return true;
     }
     this.recorder.recordHit();
+    if (!this.player.isDead) audio.play('hurt');
     this.cameras.main.shake(160, 0.01);
     this.cameras.main.flash(120, 255, 43, 61);
     this.burst(this.player.x, this.player.y, 10, COLORS.red);
@@ -269,8 +281,11 @@ export default class Game extends Phaser.Scene {
       phase: this.boss.phase,
     });
 
+    audio.play('dash');
+
     // Shockwave card: a ring of light shots when you dash.
     const rings = this.playerStats.shockwave;
+    if (rings > 0) audio.play('shockwave');
     for (let ring = 0; ring < rings; ring += 1) {
       for (let index = 0; index < 8; index += 1) {
         this.firePlayerBullet({ x: this.player.x, y: this.player.y }, (index / 8) * Math.PI * 2 + ring * 0.2);
@@ -283,10 +298,14 @@ export default class Game extends Phaser.Scene {
     this.cameras.main.shake(500, 0.012);
     this.cameras.main.flash(400, 255, 31, 75);
     this.tweens.add({ targets: this.roomPhaseTwo, alpha: 1, duration: 900 });
+    audio.play('phaseTwo');
+    audio.toPhaseTwo();
   }
 
   onBossDying() {
     this.isOver = true;
+    audio.stopMusic();
+    audio.play('bossDead');
     this.clearBossBits();
   }
 
@@ -295,6 +314,7 @@ export default class Game extends Phaser.Scene {
     this.deck.reset();
     this.won = true;
     this.canContinueAt = this.time.now + 1200;
+    this.time.delayedCall(900, () => audio.play('victory'));
     bus.emit('boss-dead', { runs: this.recorder.runs });
   }
 
@@ -302,6 +322,9 @@ export default class Game extends Phaser.Scene {
     this.isOver = true;
     this.won = false;
     this.recorder.endRun(false, this.boss.health);
+    audio.stopMusic();
+    audio.play('death');
+    this.time.delayedCall(1100, () => audio.play('gameOver'));
     this.boss.say(pickLine('playerDead'), 4000);
     this.canContinueAt = this.time.now + 1300;
     bus.emit('player-dead', { runs: this.recorder.runs });

@@ -33,6 +33,12 @@ export const BOSS = {
   virusHealth: 3,
 };
 
+// Volume from 0 to 1. Press M in the game to mute everything.
+export const AUDIO = {
+  music: 0.6,
+  sfx: 0.85,
+};
+
 export const COLORS = {
   red: 0xff2b3d,
   white: 0xffffff,
