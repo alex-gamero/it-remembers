@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audio } from '../systems/Audio.js';
 
 // Loads every image and font, sets up the animations, then starts the fight.
 export default class Boot extends Phaser.Scene {
@@ -29,6 +30,9 @@ export default class Boot extends Phaser.Scene {
   }
 
   create() {
+    // Sound turns on with the first key press or click (browsers require it). M mutes.
+    audio.listenForUnlock();
+
     this.anims.create({ key: 'player_idle', frames: this.anims.generateFrameNumbers('player', { frames: [0, 1] }), frameRate: 3, repeat: -1 });
     this.anims.create({ key: 'player_walk', frames: this.anims.generateFrameNumbers('player', { frames: [2, 3, 4, 5] }), frameRate: 10, repeat: -1 });
     this.anims.create({ key: 'virus_wiggle', frames: this.anims.generateFrameNumbers('virus', { start: 0, end: 1 }), frameRate: 6, repeat: -1 });

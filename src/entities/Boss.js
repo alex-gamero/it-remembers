@@ -3,6 +3,7 @@ import { BOSS, FLOOR, COLORS, FONTS } from '../config.js';
 import { bus } from '../bus.js';
 import { pickLine } from '../lines.js';
 import { DIRECTION_VECTORS } from '../systems/Predictor.js';
+import { audio } from '../systems/Audio.js';
 
 const FACES = { neutral: 0, angry: 1, laugh: 2, hurt: 3 };
 
@@ -216,6 +217,7 @@ export default class Boss {
     }
     this.warning = { offset, firesAt: time + BOSS.predictionWarningTime, target: { x: player.x, y: player.y } };
     this.warningLabel.setText(label).setVisible(true);
+    audio.play('predictLock');
 
     // The bait: three bits straight at the player.
     for (let shot = 0; shot < 3; shot += 1) {
@@ -238,6 +240,7 @@ export default class Boss {
       const locked = { x: warning.target.x, y: warning.target.y };
       this.warning = null;
       this.warningLabel.setVisible(false);
+      audio.play('predictFire');
       for (let shot = 0; shot < 7; shot += 1) {
         this.later(shot * 55, () => {
           const spread = (Math.random() - 0.5) * 0.12;
@@ -299,6 +302,7 @@ export default class Boss {
     if (!vertical && direction === 'up') gapOffset = 36;
     if (!vertical && direction === 'down') gapOffset = -36;
     if (wave === 1) gapOffset = -gapOffset;
+    audio.play('firewall');
     const gapSize = 15;
 
     if (vertical) {
@@ -325,6 +329,7 @@ export default class Boss {
     this.mode = 'windup';
     this.modeEndsAt = time + 750;
     this.showFace('angry', 1500);
+    audio.play('ramCharge');
     return 750 + 900 + 700;
   }
 
@@ -353,6 +358,7 @@ export default class Boss {
       this.sprite.setVelocity(0, 0);
       this.scene.cameras.main.shake(200, 0.01);
       this.scene.burst(this.x, this.y + 24, 14, COLORS.white);
+      audio.play('ramCrash');
       if (this.phase === 2) this.ring(time, null, 12);
       // Dizzy after crashing. This is your chance to hit it.
       this.mode = 'stunned';
@@ -373,6 +379,7 @@ export default class Boss {
     const aimTime = 800;
     const fireTime = 1300;
     this.holdStill(time, aimTime + fireTime + 200);
+    audio.play('laserCharge');
     // Two beams back to back. The front one starts a bit behind you and sweeps toward your dodge.
     for (const extra of [0, Math.PI]) {
       this.hazards.push({ type: 'laser', aimEndsAt: time + aimTime, endsAt: time + aimTime + fireTime, angle: toPlayer - sweepSize * 0.35 + extra, extra, sweep: sweepSize });
@@ -397,6 +404,7 @@ export default class Boss {
       this.hazards.push({ type: 'popup', x: target.x, y: target.y, startAt: time + index * 180, landAt, window, done: false });
     });
     this.say(pickLine('popups'), 1800);
+    audio.play('popup');
     return 1000 + targets.length * 180 + 400;
   }
 
@@ -458,6 +466,7 @@ export default class Boss {
         slam.fadeUntil = time + 220;
         this.scene.cameras.main.shake(90, 0.006);
         this.scene.burst(slam.x, slam.y, 10, COLORS.red);
+        audio.play('slam');
         if (Phaser.Math.Distance.Between(player.x, player.y, slam.x, slam.y) < slam.radius + 2) this.scene.hurtPlayer();
         if (this.phase === 2) {
           for (let index = 0; index < 6; index += 1) this.shoot((index / 6) * Math.PI * 2, 0.9, slam);
@@ -482,6 +491,10 @@ export default class Boss {
       return true;
     }
     if (time >= laser.endsAt) return false;
+    if (!laser.firing) {
+      laser.firing = true;
+      if (laser.extra === 0) audio.play('laserBeam');
+    }
     const progress = (time - laser.aimEndsAt) / (laser.endsAt - laser.aimEndsAt);
     const angle = laser.angle + laser.sweep * Phaser.Math.Easing.Sine.InOut(progress);
     const end = { x: origin.x + Math.cos(angle) * length, y: origin.y + Math.sin(angle) * length };
@@ -505,6 +518,7 @@ export default class Boss {
         popup.done = true;
         this.scene.cameras.main.shake(70, 0.005);
         this.scene.burst(popup.x, popup.y, 8, COLORS.white);
+        audio.play('popupLand');
         const insideX = Math.abs(player.x - popup.x) < 19;
         const insideY = Math.abs(player.y - popup.y) < 14;
         if (insideX && insideY) this.scene.hurtPlayer();
@@ -599,6 +613,7 @@ export default class Boss {
 
   say(line, duration = 2600) {
     this.bubble.setText(line).setVisible(true);
+    audio.talk(line);
     this.bubbleHideAt = this.scene.time.now + duration;
   }
 

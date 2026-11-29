@@ -22,6 +22,7 @@ Every player fights their own boss. The model lives in your browser, so no two f
 | Player prediction | [TensorFlow.js](https://www.tensorflow.org/js) |
 | Boss dialogue | [Google Gemini API](https://ai.google.dev/gemini-api/docs) through a serverless function |
 | Pixel art | Aseprite |
+| Music and sound effects | Web Audio API, made with code while the game runs (no audio files) |
 | Hosting | itch.io |
 
 The Gemini API key never ships with the game. It stays in a small serverless function. If Gemini is busy or hits a limit, the boss falls back to lines we wrote ourselves, so the game never breaks.
@@ -48,6 +49,7 @@ Made for laptops. No mouse needed.
 | Move | WASD |
 | Shoot | Arrow keys (hold two for diagonals) |
 | Dash | Space or Shift |
+| Mute | M |
 | Pick a card | Arrow keys, then Space |
 
 You can't be hit while dashing. A mouse also works: left click shoots where you point, right click dashes.
@@ -87,6 +89,7 @@ Extra Life, Overclock, Big Shot, Split Shot, Long Dash, Quick Dash, Firewall, Sh
 | `src/entities/Boss.js` | Boss movement, all attacks, both phases |
 | `src/systems/Deck.js` | The upgrade cards and what each one does |
 | `src/systems/Recorder.js` | Saves how you play in the browser |
+| `src/systems/Audio.js` | The boss theme (both phases) and every sound effect. Volumes are in `src/config.js` |
 | `src/systems/Predictor.js` | Guesses your next dash. The TensorFlow.js model goes here |
 | `src/lines.js` | Boss lines for when Gemini isn't available |
 | `tools/make_sprites.py` | Draws every sprite. Run it again after changing a color or shape |
@@ -101,6 +104,7 @@ To wipe what the boss remembers and your cards, open the browser console and typ
 - [ ] Prediction model (right now the boss just counts your dashes)
 - [ ] Boss dialogue with Gemini (right now it uses the fallback lines)
 - [x] Upgrade cards
+- [x] Music and sound effects
 - [ ] Publish on itch.io
 
 ## Team
