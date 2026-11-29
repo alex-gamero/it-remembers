@@ -1,8 +1,34 @@
+<div align="center">
+
+<img src="docs/logo.png" width="128" alt="The Machine, the cursed computer boss of It Remembers" />
+
 # It Remembers
 
 **A boss fight that learns from you.**
+Every time you die, the boss remembers how you played and changes how it fights you. If you always dodge left, it starts attacking the left.
 
-Most game bosses follow the same pattern every time. Learn it once and the fight is over. This one is different. Every time you die and try again, the boss remembers how you played and changes how it fights you. If you always dodge left, it starts attacking the left.
+> "You always run left. Not this time."
+
+**▶ Play it in your browser:** coming soon on itch.io
+
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Phaser](https://img.shields.io/badge/Phaser_3-1a1a1a?style=for-the-badge&logoColor=white)
+![TensorFlow.js](https://img.shields.io/badge/TensorFlow.js-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini_API-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Web Audio](https://img.shields.io/badge/Web_Audio-ff2b3d?style=for-the-badge&logo=audacity&logoColor=white)
+
+</div>
+
+---
+
+## Screenshots
+| Phase 1: it predicts your dodge | Phase 2: laser scan |
+|:---:|:---:|
+| <img src="docs/screen-phase1.png" width="420" alt="The Machine firing a ring of bits while marking where the player will dodge" /> | <img src="docs/screen-phase2.png" width="420" alt="Phase 2, the room turns red and two lasers sweep toward the player" /> |
+| **Error popups and viruses** | **Pick a card after you die** |
+| <img src="docs/screen-popups.png" width="420" alt="Error windows falling on the player while viruses crawl out of the boss" /> | <img src="docs/screen-cards.png" width="420" alt="The card screen with Firewall, Split Shot and Long Dash" /> |
+
+---
 
 ## How it works
 
@@ -92,6 +118,7 @@ Extra Life, Overclock, Big Shot, Split Shot, Long Dash, Quick Dash, Firewall, Sh
 | `src/systems/Audio.js` | The boss theme (both phases) and every sound effect. Volumes are in `src/config.js` |
 | `src/systems/Predictor.js` | Guesses your next dash. The TensorFlow.js model goes here |
 | `src/lines.js` | Boss lines for when Gemini isn't available |
+| `docs/` | Logo, screenshots and the itch.io banner (`itch-banner.png`, 960 × 300) |
 | `tools/make_sprites.py` | Draws every sprite. Run it again after changing a color or shape |
 
 To wipe what the boss remembers and your cards, open the browser console and type `forgetEverything()`.
