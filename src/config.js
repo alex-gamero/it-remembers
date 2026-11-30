@@ -21,8 +21,8 @@ export const PLAYER = {
 };
 
 export const BOSS = {
-  maxHealth: 160,
-  phaseTwoAt: 0.5,          // phase 2 starts at half health
+  maxHealth: 220,
+  phaseTwoAt: 0.4,          // phase 2 starts when 40% of its health is left
   walkSpeed: { 1: 24, 2: 36 },
   restBetweenAttacks: { 1: 900, 2: 550 },
   bitSpeed: { 1: 62, 2: 80 },

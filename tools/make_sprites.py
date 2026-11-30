@@ -458,6 +458,51 @@ def make_card_icons():
     return icons
 
 
+# ---------------------------------------------------------------- tutorial
+# The controls painted on the floor around the player before the fight.
+# 200x40. The player stands at (100, 12).
+def make_tutorial():
+    from PIL import ImageFont
+    font = ImageFont.truetype(os.path.join(os.path.dirname(__file__), "..", "public", "fonts", "Silkscreen-Regular.ttf"), 8)
+    image = Image.new("RGBA", (200, 40), CLEAR)
+    draw = ImageDraw.Draw(image)
+    draw.fontmode = "1"
+    black, light, side, ink = "#000000", "#c8c8cc", "#8c8c8c", "#141416"
+    red, red_side, white = "#ff2b3d", "#5c0a14", "#ffffff"
+    up = [(0, -3), (-1, -2), (0, -2), (1, -2), (-2, -1), (-1, -1), (0, -1), (1, -1), (2, -1), (0, 0), (0, 1), (0, 2)]
+    arrows = {"up": up, "down": [(x, -y) for x, y in up], "left": [(y, x) for x, y in up], "right": [(-y, x) for x, y in up]}
+
+    def key(x, y, label, width=11, hot=False):
+        draw.rectangle([x, y, x + width - 1, y + 11], fill=black)
+        draw.rectangle([x + 1, y + 1, x + width - 2, y + 10], fill=red_side if hot else side)
+        draw.rectangle([x + 1, y + 1, x + width - 2, y + 8], fill=red if hot else light)
+        color = white if hot else ink
+        if label in arrows:
+            for dx, dy in arrows[label]:
+                draw.point((x + width // 2 + dx, y + 5 + dy), fill=color)
+        else:
+            text_width = draw.textlength(label, font=font)
+            draw.text((x + (width - text_width) // 2 + 1, y - 2), label, font=font, fill=color)
+
+    def label(x, y, text, color):
+        text_width = draw.textlength(text, font=font)
+        draw.text((x - text_width // 2, y - 4), text, font=font, fill=color)
+
+    # WASD on the left
+    key(16, 0, "W")
+    for index, letter in enumerate("ASD"):
+        key(4 + index * 12, 12, letter)
+    label(21, 28, "MOVE", light)
+    # arrows on the right
+    key(173, 0, "up")
+    for index, name in enumerate(["left", "down", "right"]):
+        key(161 + index * 12, 12, name)
+    label(178, 28, "SHOOT", light)
+    # space under the player
+    key(77, 22, "SPACE", width=46, hot=True)
+    return image
+
+
 if __name__ == "__main__":
     for name in PHASES:
         save(make_room(name), f"room_{name}.png")
@@ -475,3 +520,4 @@ if __name__ == "__main__":
     save(make_bits(), "bits.png")
     save(make_hearts(), "hearts.png")
     save(make_spark(), "spark.png")
+    save(make_tutorial(), "tutorial.png")

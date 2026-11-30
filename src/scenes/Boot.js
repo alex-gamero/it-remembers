@@ -27,6 +27,7 @@ export default class Boot extends Phaser.Scene {
     this.load.image('shadow', 'shadow.png');
     this.load.image('glow', 'glow.png');
     this.load.image('spark', 'spark.png');
+    this.load.image('tutorial', 'tutorial.png');
   }
 
   create() {

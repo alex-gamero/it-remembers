@@ -43,7 +43,7 @@ export default class Game extends Phaser.Scene {
     this.bossBits = this.physics.add.group({ maxSize: 500 });
     this.viruses = this.physics.add.group({ maxSize: 12 });
 
-    this.player = new Player(this, ROOM.width / 2, ROOM.height - 80, this.playerStats, startHealth);
+    this.player = new Player(this, ROOM.width / 2, 226, this.playerStats, startHealth);
     this.boss = new Boss(this, ROOM.width / 2, 120);
 
     this.physics.add.overlap(this.boss.sprite, this.playerBullets, (bossSprite, bullet) => this.onBulletHitsBoss(bullet));
@@ -83,13 +83,13 @@ export default class Game extends Phaser.Scene {
       health: startHealth,
       shields: this.playerStats.shields,
       cards: this.deck.cards,
+      asleep: true,
     });
 
-    this.time.delayedCall(350, () => this.boss.say(this.openingLine(cursed), 2600));
-
+    // The boss sleeps until you dash. The controls are painted on the floor around you.
+    this.cursed = cursed;
+    this.tutorial = this.add.image(this.player.x, this.player.y, 'tutorial').setOrigin(0.5, 0.3).setDepth(2).setAlpha(0.9);
     audio.stopMusic();
-    audio.play('fightStart');
-    this.time.delayedCall(1100, () => { if (!this.isOver) audio.playMusic(1); });
   }
 
   openingLine(cursed) {
@@ -122,8 +122,10 @@ export default class Game extends Phaser.Scene {
     this.boss.update(time, this.player);
     this.updateViruses(time);
 
+    // While the boss sleeps, the camera sits higher so you can see it.
     const lean = this.player.aimAngle;
-    this.cameras.main.setFollowOffset(-Math.cos(lean) * 14, -Math.sin(lean) * 10);
+    if (this.boss.asleep) this.cameras.main.setFollowOffset(0, 59);
+    else this.cameras.main.setFollowOffset(-Math.cos(lean) * 14, -Math.sin(lean) * 10);
     this.removeBulletsOutsideRoom(this.playerBullets);
     this.removeBulletsOutsideRoom(this.bossBits);
   }
@@ -132,21 +134,22 @@ export default class Game extends Phaser.Scene {
   firePlayerShots(from, angle) {
     this.firePlayerBullet(from, angle);
     for (let pair = 1; pair <= this.playerStats.sideShots; pair += 1) {
-      this.firePlayerBullet(from, angle + 0.16 * pair);
-      this.firePlayerBullet(from, angle - 0.16 * pair);
+      // Side shots do a bit less damage, so Split Shot doesn't melt the boss.
+      this.firePlayerBullet(from, angle + 0.16 * pair, 0.6);
+      this.firePlayerBullet(from, angle - 0.16 * pair, 0.6);
     }
     this.recorder.recordShot();
     audio.play('shoot');
   }
 
-  firePlayerBullet(from, angle) {
+  firePlayerBullet(from, angle, damageScale = 1) {
     const bullet = this.playerBullets.get(from.x, from.y, 'pbullet');
     if (!bullet) return;
     bullet.enableBody(true, from.x, from.y, true, true);
     bullet.setScale(this.playerStats.bulletScale);
     bullet.body.setSize(4, 4);
     bullet.setRotation(angle).setDepth(3000).setBlendMode(Phaser.BlendModes.ADD);
-    bullet.damage = this.playerStats.damage;
+    bullet.damage = this.playerStats.damage * damageScale;
     this.physics.velocityFromRotation(angle, PLAYER.bulletSpeed, bullet.body.velocity);
   }
 
@@ -225,7 +228,7 @@ export default class Game extends Phaser.Scene {
     if (!bullet.active) return;
     this.burst(bullet.x, bullet.y, 3, COLORS.white);
     bullet.disableBody(true, true);
-    audio.play('bossHit');
+    if (!this.boss.asleep) audio.play('bossHit');
     this.boss.takeDamage(bullet.damage || 1, this.time.now);
   }
 
@@ -250,7 +253,7 @@ export default class Game extends Phaser.Scene {
   }
 
   hurtPlayer() {
-    if (this.isOver) return false;
+    if (this.isOver || this.boss.asleep) return false;
     const result = this.player.hurt(this.time.now);
     if (!result) return false;
     if (result === 'blocked') {
@@ -282,6 +285,7 @@ export default class Game extends Phaser.Scene {
     });
 
     audio.play('dash');
+    if (this.boss.asleep) this.wakeBoss();
 
     // Shockwave card: a ring of light shots when you dash.
     const rings = this.playerStats.shockwave;
@@ -291,6 +295,15 @@ export default class Game extends Phaser.Scene {
         this.firePlayerBullet({ x: this.player.x, y: this.player.y }, (index / 8) * Math.PI * 2 + ring * 0.2);
       }
     }
+  }
+
+  wakeBoss() {
+    this.boss.wakeUp(this.time.now);
+    bus.emit('boss-awake');
+    this.tweens.add({ targets: this.tutorial, alpha: 0, duration: 500, onComplete: () => this.tutorial.destroy() });
+    this.time.delayedCall(300, () => this.boss.say(this.openingLine(this.cursed), 2600));
+    audio.play('fightStart');
+    this.time.delayedCall(1100, () => { if (!this.isOver) audio.playMusic(1); });
   }
 
   onPhaseTwo() {

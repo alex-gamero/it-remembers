@@ -78,7 +78,7 @@ Made for laptops. No mouse needed.
 | Mute | M |
 | Pick a card | Arrow keys, then Space |
 
-You can't be hit while dashing. A mouse also works: left click shoots where you point, right click dashes.
+The boss sleeps until your first dash, and the controls are painted on the floor around you. You can't be hit while dashing. A mouse also works: left click shoots where you point, right click dashes.
 
 ## The boss
 
@@ -95,7 +95,7 @@ The Machine has 10 attacks. The ones marked (AI) use what it learned about how y
 | Viruses | Little bugs that chase you. Shoot them. Phase 2 only |
 | Ring, fan, spiral | Classic bullet patterns |
 
-At half health it enters phase 2: the room turns red and it gets faster and meaner.
+When it's down to 40% health it enters phase 2: the room turns red and it gets faster and meaner.
 
 ## Upgrade cards
 

@@ -56,6 +56,32 @@ export default class Boss {
     this.bubbleHideAt = 0;
 
     this.syncParts(0);
+    this.fallAsleep();
+  }
+
+  // Before the fight the boss sleeps. The player's first dash wakes it up.
+  fallAsleep() {
+    this.asleep = true;
+    this.sprite.anims.stop();
+    this.sprite.setFrame(0);
+    this.face.setVisible(false);
+    this.glow.setAlpha(0);
+    this.snore = this.scene.add.text(this.x + 34, this.y - 30, 'Z z', { ...FONTS.small, color: '#c8c8cc' }).setOrigin(0.5, 1).setDepth(4000);
+    this.scene.tweens.add({ targets: this.snore, y: this.y - 36, alpha: 0.3, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  wakeUp(time) {
+    if (!this.asleep) return;
+    this.asleep = false;
+    this.snore.destroy();
+    this.face.setVisible(true);
+    this.glow.setAlpha(0.45);
+    this.sprite.play('boss_walk_p1');
+    this.showFace('angry', 900);
+    this.scene.cameras.main.shake(250, 0.008);
+    this.wakeAt = time + 1000;
+    this.nextAttackAt = this.wakeAt;
+    this.nextTauntAt = time + 9000;
   }
 
   get x() { return this.sprite.x; }
@@ -83,6 +109,10 @@ export default class Boss {
     this.syncParts(time);
     this.drawHazards(time, player);
     if (this.isDead) return;
+    if (this.asleep) {
+      this.sprite.setVelocity(0, 0);
+      return;
+    }
 
     if (this.wakeAt === null) {
       this.wakeAt = time + 1600;

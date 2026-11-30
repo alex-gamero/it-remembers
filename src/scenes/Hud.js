@@ -32,14 +32,26 @@ export default class Hud extends Phaser.Scene {
 
     this.add.text(SCREEN.width - 4, 3, `MEMORY: ${runs} ${runs === 1 ? 'RUN' : 'RUNS'}`, { ...FONTS.small, color: '#8c8c8c' }).setOrigin(1, 0);
 
-    this.add.rectangle(BAR.x - 2, BAR.y - 2, BAR.width + 4, BAR.height + 4, COLORS.black).setOrigin(0, 0);
-    this.add.rectangle(BAR.x, BAR.y, BAR.width, BAR.height, COLORS.darkGrey).setOrigin(0, 0);
     this.bossBar = this.add.rectangle(BAR.x, BAR.y, BAR.width, BAR.height, COLORS.red).setOrigin(0, 0);
-    this.add.text(SCREEN.width / 2, BAR.y - 4, 'THE MACHINE', { ...FONTS.title, stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 1);
+    const bossBarParts = [
+      this.add.rectangle(BAR.x - 2, BAR.y - 2, BAR.width + 4, BAR.height + 4, COLORS.black).setOrigin(0, 0),
+      this.add.rectangle(BAR.x, BAR.y, BAR.width, BAR.height, COLORS.darkGrey).setOrigin(0, 0),
+      this.bossBar,
+      this.add.text(SCREEN.width / 2, BAR.y - 4, 'THE MACHINE', { ...FONTS.title, stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 1),
+    ];
+    this.children.bringToTop(this.bossBar);
 
-    if (runs < 2) {
-      const hint = this.add.text(SCREEN.width / 2, 136, 'WASD MOVE   ARROWS SHOOT   SPACE DASH', { ...FONTS.small, backgroundColor: '#000000', padding: { x: 3, y: 2 } }).setOrigin(0.5, 0);
-      this.tweens.add({ targets: hint, alpha: 0, delay: 6000, duration: 800 });
+    // Before the fight: the boss bar is hidden and you're told to dash.
+    if (data.asleep) {
+      bossBarParts.forEach((part) => part.setAlpha(0));
+      const wake = this.add.text(SCREEN.width / 2, 96, 'DASH TO WAKE IT UP', { ...FONTS.title, color: '#ff2b3d', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5, 0);
+      const safe = this.add.text(SCREEN.width / 2, 108, "YOU CAN'T BE HIT WHILE DASHING", { ...FONTS.small, color: '#c8c8cc', stroke: '#000000', strokeThickness: 2 }).setOrigin(0.5, 0);
+      this.tweens.add({ targets: wake, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
+      bus.once('boss-awake', () => {
+        wake.destroy();
+        safe.destroy();
+        this.tweens.add({ targets: bossBarParts, alpha: 1, duration: 600 });
+      });
     }
 
     this.shade = this.add.rectangle(0, 0, SCREEN.width, SCREEN.height, COLORS.black, 0.65).setOrigin(0, 0).setVisible(false);
