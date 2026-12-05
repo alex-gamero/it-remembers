@@ -338,7 +338,7 @@ export default class Game extends Phaser.Scene {
     this.won = true;
     this.canContinueAt = this.time.now + 1200;
     this.time.delayedCall(900, () => audio.play('victory'));
-    bus.emit('boss-dead', { runs: this.recorder.runs });
+    bus.emit('boss-dead', this.recorder.memory.runHistory.at(-1));
   }
 
   onPlayerDead() {
@@ -351,7 +351,7 @@ export default class Game extends Phaser.Scene {
     this.time.delayedCall(1100, () => audio.play('gameOver'));
     this.boss.say(pickLine('playerDead'), 4000);
     this.canContinueAt = this.time.now + 1300;
-    bus.emit('player-dead', { runs: this.recorder.runs });
+    bus.emit('player-dead', this.recorder.memory.runHistory.at(-1));
   }
 
   // After dying you pick a card. After winning you start over with a fresh deck.

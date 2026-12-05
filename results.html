@@ -1,27 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Playtest results · It Remembers</title>
-  <style>
-    body { color:#e8e8e8; background:#111; font:1rem/1.55 system-ui,sans-serif; margin:2rem auto; max-width:58rem; padding:0 1rem }
-    a {color:#bfe6ff} nav {display:flex;gap:1.25rem;flex-wrap:wrap} table {border-collapse:collapse;width:100%}
-    th,td {text-align:left;border-bottom:1px solid #484848;padding:.5rem}
-    meter {width:clamp(2rem,10vw,7rem);margin-right:.4rem} button {font:inherit;padding:.4rem .7rem}
-  </style>
+  <link rel="icon" href="./favicon-32.png">
+  <link rel="stylesheet" href="./src/results.css">
 </head>
 <body>
   <main>
-    <nav><a href="./index.html">Play adaptive boss</a><a href="./index.html?mode=control">Play control boss</a></nav>
+    <header><div class="brand"><img src="./favicon-32.png" width="24" height="24" alt=""> It Remembers</div>
+      <button type="button" id="export" disabled>Export CSV</button>
+    </header>
     <h1>Playtest results</h1>
-    <p>Completed runs from this browser. Each mode keeps its own cards and fight history.</p>
-    <h2>Player win rate</h2><p id="wins"></p>
-    <h2>Dash prediction accuracy by run</h2>
-    <p>Each bar shows correct forecasts divided by scored dashes. A dash is scored before it enters memory. A dash with no forecast is excluded.</p>
-    <table><thead><tr><th>Run</th><th>TensorFlow model</th><th>Direction count</th></tr></thead><tbody id="accuracy"></tbody></table>
-    <p id="empty"></p>
-    <button type="button" id="export">Download run data (CSV)</button>
-  </main>
-  <script type="module" src="./src/results.js"></script>
-</body>
-</html>
+    <section class="recap">
+      <div class="portrait"><img src="./docs/logo.png" alt="The Machine"></div>
+      <div class="readout"><div class="section-head"><h2>Fight recap</h2><label id="picker" hidden>Run <select id="run"></select></label></div>
+        <h3 id="outcome">No fights logged</h3><p id="detail">Finish a fight in either mode to record your first result.</p>
+        <dl id="stats"></dl>
+      </div>
+    </section>
+    <nav aria-label="Start a fight"><a href="./index.html">Play adaptive boss</a><a href="./index.html?mode=control">Play control boss</a></nav>
+    <section><h2>Player win rate</h2><div class="modes" id="wins"></div></section>
+    <section><h2>Dash prediction accuracy</h2><p>Adaptive runs only. Each score counts correct guesses out of the dashes that predictor scored.</p>
+      <table><thead><tr><th>Run</th><th>Trained model</th><th>Direction count</th></tr></thead><tbody id="accuracy"></tbody></table>
+      <p id="empty"></p>
+    </section>
+    <footer>Results are saved in this browser.</footer>
+  </main><script type="module" src="./src/results.js"></script>
+</body></html>
