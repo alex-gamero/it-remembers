@@ -66,6 +66,22 @@ Save a file and the game reloads by itself.
 
 To make the version that goes on itch.io, run `npm run build` and zip what's inside the `dist` folder.
 
+## Adaptive play and playtest results
+
+Open `/index.html` for the adaptive boss or `/index.html?mode=control` for the same fight with habit-based targeting and generated dialogue disabled. Both use the same attack sequence and upgrade rules. The two modes save separate decks and histories in this browser. Existing saves continue in adaptive mode.
+
+After four dashes the adaptive boss can use direction counts. With at least 20 recorded dashes, a small TensorFlow.js network trains before the next fight on the most recent 400 observations. Inputs cover the previous two directions in the same run, boss distance and side, player health and boss phase. Six boss attacks can use its four-way forecast. Counts remain available if the model fails.
+
+Press **V** on a victory or defeat screen, or open `/results.html` on the same origin, for per-run accuracy, player win rates and CSV export. The same page links to both play modes. For a class comparison, give each player the same number of runs in each mode and alternate which mode players try first. Export each player's results from their own browser. The page excludes older, unlabeled outcomes from comparisons. A missing forecast has no score. The frequency baseline is scored alongside the model before each observed dash. The CSV also includes time to first shot and mean time between volleys, in milliseconds. Run `npm test` for the automated checks.
+
+## Gemini dialogue
+
+Plain `npm run dev` works offline with the authored lines once dependencies are installed. For generated dialogue, copy `.env.example` to `.env.local`, set `GEMINI_API_KEY` and set `GEMINI_MODELS` to a comma-separated list of generateContent model IDs enabled for your Google AI Studio project, in preference order. Set `VITE_DIALOGUE_URL=/api/boss-lines` and run `npx vercel dev` to serve the function and game together.
+
+After a card is selected, the game requests a pack for the next run using dash totals, recent run outcomes and cards. Returning players and victory restarts request it while the boss sleeps. The fight starts immediately with authored lines whenever a pack is missing or late. The function tries up to three configured models within a shared timeout. Each usable group can replace its authored lines independently.
+
+For hosting, set the two `GEMINI_` variables only on the function host. For an itch.io upload, build with `VITE_DIALOGUE_URL` set to the full HTTPS function URL and set the function's `DIALOGUE_ORIGINS` to the exact origin of the hosted game's iframe. Multiple permitted origins can be separated with commas. The API key stays on the server.
+
 ## Controls
 
 Made for laptops. No mouse needed.
@@ -116,7 +132,7 @@ Extra Life, Overclock, Big Shot, Split Shot, Long Dash, Quick Dash, Firewall, Sh
 | `src/systems/Deck.js` | The upgrade cards and what each one does |
 | `src/systems/Recorder.js` | Saves how you play in the browser |
 | `src/systems/Audio.js` | The boss theme (both phases) and every sound effect. Volumes are in `src/config.js` |
-| `src/systems/Predictor.js` | Guesses your next dash. The TensorFlow.js model goes here |
+| `src/systems/Predictor.js` | Selects the dash forecast and trains the browser model between fights |
 | `src/lines.js` | Boss lines for when Gemini isn't available |
 | `docs/` | Logo, screenshots and the itch.io banner (`itch-banner.png`, 960 × 300) |
 | `tools/make_sprites.py` | Draws every sprite. Run it again after changing a color or shape |
@@ -128,8 +144,8 @@ To wipe what the boss remembers and your cards, open the browser console and typ
 - [x] Art direction and boss design
 - [x] Player movement and boss fight
 - [x] Recording player moves
-- [ ] Prediction model (right now the boss just counts your dashes)
-- [ ] Boss dialogue with Gemini (right now it uses the fallback lines)
+- [x] TensorFlow.js dash prediction with a frequency fallback
+- [x] Gemini dialogue endpoint with per-run packs and authored fallback lines
 - [x] Upgrade cards
 - [x] Music and sound effects
 - [ ] Publish on itch.io

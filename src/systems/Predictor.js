@@ -1,8 +1,4 @@
-// Guesses which way the player will dash next.
-//
-// RIGHT NOW: it just counts. If 74% of your dashes went left, it says "left, 74%".
-// NEXT STEP: swap the inside of predictDash() for the TensorFlow.js model.
-// Keep the same return shape and the rest of the game does not need to change.
+import { mode } from './Study.js';
 
 const MINIMUM_DASHES = 4;
 
@@ -16,10 +12,39 @@ export const DIRECTION_VECTORS = {
 export class Predictor {
   constructor(recorder) {
     this.recorder = recorder;
+    this.model = null;
   }
 
-  // Returns { direction, confidence } or null when it has not seen enough yet.
-  predictDash() {
+  async trainBetweenRuns() {
+    const history = this.recorder.memory.dashes;
+    if (mode === 'control' || history.length < 20) return;
+    try {
+      const { trainDashModel } = await import('./DashModel.js');
+      const next = await trainDashModel(history);
+      this.model?.dispose();
+      this.model = next;
+    } catch {
+      console.info('Dash model unavailable. Using the previous predictor.');
+    }
+  }
+
+  modelPrediction(context) {
+    if (!this.model) return null;
+    try {
+      return this.model.predict({ ...context, run: this.recorder.runs + 1 }, this.recorder.memory.dashes);
+    } catch {
+      this.model.dispose();
+      this.model = null;
+      return null;
+    }
+  }
+
+  predictDash(context) {
+    if (mode === 'control') return null;
+    return this.modelPrediction(context) ?? this.countPrediction();
+  }
+
+  countPrediction() {
     const counts = this.recorder.memory.dashCounts;
     const total = this.recorder.totalDashes();
     if (total < MINIMUM_DASHES) return null;

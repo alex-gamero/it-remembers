@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { predictor } from '../systems/Session.js';
 import { audio } from '../systems/Audio.js';
 
 // Loads every image and font, sets up the animations, then starts the fight.
@@ -45,6 +46,6 @@ export default class Boot extends Phaser.Scene {
       ? Promise.all([document.fonts.load('8px "Silkscreen"'), document.fonts.load('8px "Press Start 2P"')])
       : Promise.resolve();
     const start = () => this.scene.start('Game');
-    fontsReady.then(start, start);
+    Promise.allSettled([fontsReady, predictor.trainBetweenRuns()]).then(start);
   }
 }

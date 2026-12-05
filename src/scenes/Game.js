@@ -4,9 +4,10 @@ import { bus } from '../bus.js';
 import { pickLine } from '../lines.js';
 import Player from '../entities/Player.js';
 import Boss from '../entities/Boss.js';
-import { Recorder } from '../systems/Recorder.js';
-import { Predictor } from '../systems/Predictor.js';
-import { Deck, CARDS } from '../systems/Deck.js';
+import { recorder, predictor, deck } from '../systems/Session.js';
+import { mode } from '../systems/Study.js';
+import { prepareDialogue } from '../systems/Dialogue.js';
+import { CARDS } from '../systems/Deck.js';
 import { audio } from '../systems/Audio.js';
 
 // Arrow keys shoot. Holding two arrows shoots diagonally.
@@ -26,9 +27,10 @@ export default class Game extends Phaser.Scene {
     this.isOver = false;
     this.canContinueAt = Infinity;
 
-    this.recorder = new Recorder();
-    this.predictor = new Predictor(this.recorder);
-    this.deck = new Deck();
+    this.recorder = recorder;
+    this.predictor = predictor;
+    this.deck = deck;
+    prepareDialogue(recorder, deck);
     this.playerStats = this.deck.playerStats();
     const cursed = this.deck.takeCurse();
     const startHealth = Math.max(1, this.playerStats.maxHealth - (cursed ? 1 : 0));
@@ -93,6 +95,7 @@ export default class Game extends Phaser.Scene {
   }
 
   openingLine(cursed) {
+    if (mode === 'control') return pickLine('firstRun');
     if (cursed) return pickLine('curse');
     if (this.recorder.runs === 0) return pickLine('firstRun');
     const lastCard = this.deck.lastCard;
@@ -115,7 +118,7 @@ export default class Game extends Phaser.Scene {
     }
     if (this.isOver) aim = null;
 
-    const wantsDash = this.dashRequested;
+    const wantsDash = !this.isOver && this.dashRequested;
     this.dashRequested = false;
 
     this.player.handleInput(time, move, aim, wantsDash);
@@ -273,16 +276,22 @@ export default class Game extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- things the player and boss report
-  onPlayerDash(direction) {
-    // Turn the dash into one of four words. The boss remembers these.
-    const isSideways = Math.abs(direction.x) >= Math.abs(direction.y);
-    const word = isSideways ? (direction.x < 0 ? 'left' : 'right') : (direction.y < 0 ? 'up' : 'down');
-    this.recorder.recordDash(word, {
+  dashContext() {
+    return {
       distanceToBoss: Math.round(Phaser.Math.Distance.Between(this.player.x, this.player.y, this.boss.x, this.boss.y)),
       bossSide: this.boss.x < this.player.x ? 'left' : 'right',
       health: this.player.health,
       phase: this.boss.phase,
-    });
+    };
+  }
+
+  onPlayerDash(direction) {
+    // Turn the dash into one of four words. The boss remembers these.
+    const isSideways = Math.abs(direction.x) >= Math.abs(direction.y);
+    const word = isSideways ? (direction.x < 0 ? 'left' : 'right') : (direction.y < 0 ? 'up' : 'down');
+    const context = this.dashContext();
+    // Score both forecasts before the observed direction enters either predictor.
+    this.recorder.recordDash(word, context, predictor.modelPrediction(context), predictor.countPrediction());
 
     audio.play('dash');
     if (this.boss.asleep) this.wakeBoss();
@@ -324,6 +333,7 @@ export default class Game extends Phaser.Scene {
 
   onBossDead() {
     this.recorder.endRun(true, 0);
+    this.training = predictor.trainBetweenRuns();
     this.deck.reset();
     this.won = true;
     this.canContinueAt = this.time.now + 1200;
@@ -335,6 +345,7 @@ export default class Game extends Phaser.Scene {
     this.isOver = true;
     this.won = false;
     this.recorder.endRun(false, this.boss.health);
+    this.training = predictor.trainBetweenRuns();
     audio.stopMusic();
     audio.play('death');
     this.time.delayedCall(1100, () => audio.play('gameOver'));
@@ -348,7 +359,8 @@ export default class Game extends Phaser.Scene {
     if (!this.isOver || this.time.now < this.canContinueAt) return;
     this.canContinueAt = Infinity;
     this.cameras.main.fadeOut(250, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
+    this.cameras.main.once('camerafadeoutcomplete', async () => {
+      await this.training;
       this.scene.stop('Hud');
       if (this.won) this.scene.restart();
       else this.scene.start('Cards');

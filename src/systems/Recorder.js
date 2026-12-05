@@ -1,9 +1,11 @@
 import { forgetDeck } from './Deck.js';
 
 // Saves how the player plays, so the boss can remember it next run.
-// Everything stays in this browser (localStorage). Nothing is sent anywhere.
+// Raw observations stay in localStorage. Dialogue uses a short aggregate summary.
 
-const STORAGE_KEY = 'it-remembers:memory:v1';
+import { mode, storageKey } from './Study.js';
+
+const STORAGE_KEY = storageKey('memory');
 const MAX_SAVED_DASHES = 400;
 
 function emptyMemory() {
@@ -35,21 +37,34 @@ export class Recorder {
   }
 
   startRun() {
-    this.currentRun = { dashes: 0, shots: 0, hitsTaken: 0, startedAt: Date.now() };
+    this.currentRun = {
+      dashes: 0, shots: 0, hitsTaken: 0, startedAt: Date.now(), firstShotMs: null, lastShotMs: null,
+      modelCorrect: 0, modelPredictions: 0, countCorrect: 0, countPredictions: 0,
+    };
   }
 
   // direction is 'left', 'right', 'up' or 'down'
-  recordDash(direction, details) {
+  recordDash(direction, details, model, count) {
+    if (!this.currentRun) return;
+    for (const [name, prediction] of [['model', model], ['count', count]]) {
+      if (!prediction) continue;
+      this.currentRun[name + 'Predictions']++;
+      if (prediction.direction === direction) this.currentRun[name + 'Correct']++;
+    }
     this.memory.dashCounts[direction] += 1;
     this.memory.dashes.push({ direction, run: this.memory.runs + 1, ...details });
     if (this.memory.dashes.length > MAX_SAVED_DASHES) {
       this.memory.dashes.shift();
     }
-    if (this.currentRun) this.currentRun.dashes += 1;
+    this.currentRun.dashes += 1;
   }
 
   recordShot() {
-    if (this.currentRun) this.currentRun.shots += 1;
+    if (!this.currentRun) return;
+    const elapsed = Date.now() - this.currentRun.startedAt;
+    this.currentRun.firstShotMs ??= elapsed;
+    this.currentRun.lastShotMs = elapsed;
+    this.currentRun.shots += 1;
   }
 
   recordHit() {
@@ -67,6 +82,14 @@ export class Recorder {
       seconds: Math.round((Date.now() - this.currentRun.startedAt) / 1000),
       dashes: this.currentRun.dashes,
       shots: this.currentRun.shots,
+      mode,
+      firstShotMs: this.currentRun.firstShotMs,
+      meanShotIntervalMs: this.currentRun.shots > 1
+        ? Math.round((this.currentRun.lastShotMs - this.currentRun.firstShotMs) / (this.currentRun.shots - 1)) : null,
+      modelCorrect: this.currentRun.modelCorrect,
+      modelPredictions: this.currentRun.modelPredictions,
+      countCorrect: this.currentRun.countCorrect,
+      countPredictions: this.currentRun.countPredictions,
       hitsTaken: this.currentRun.hitsTaken,
     });
     this.currentRun = null;

@@ -88,6 +88,10 @@ export default class Hud extends Phaser.Scene {
   showMessage(big, middle, bottom, delay) {
     this.time.delayedCall(delay, () => {
       this.shade.setVisible(true);
+      const openResults = () => window.location.assign('./results.html');
+      this.add.text(SCREEN.width / 2, 134, 'V  PLAYTEST RESULTS', FONTS.small)
+        .setOrigin(0.5).setInteractive({ useHandCursor: true }).once('pointerdown', openResults);
+      this.input.keyboard.once('keydown-V', openResults);
       this.bigText.setText(big).setVisible(true);
       this.middleText.setText(middle).setVisible(true);
       this.bottomText.setText(bottom).setVisible(true);
