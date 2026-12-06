@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playtest results · It Remembers</title>
+  <link rel="icon" href="./favicon-32.png">
+  <link rel="stylesheet" href="./src/results.css">
+</head>
+<body>
+  <main>
+    <header><div class="brand"><img src="./favicon-32.png" width="24" height="24" alt=""> It Remembers</div>
+      <button type="button" id="export" disabled>Export CSV</button>
+    </header>
+    <h1>Playtest results</h1>
+    <section class="recap">
+      <div class="portrait"><img src="./docs/logo.png" alt="The Machine"></div>
+      <div class="readout"><div class="section-head"><h2>Fight recap</h2><label id="picker" hidden>Run <select id="run"></select></label></div>
+        <h3 id="outcome">No fights logged</h3><p id="detail">Finish a fight in either mode to record your first result.</p>
+        <dl id="stats"></dl>
+      </div>
+    </section>
+    <nav aria-label="Start a fight"><a href="./index.html">Play adaptive boss</a><a href="./index.html?mode=control">Play control boss</a></nav>
+    <section><h2>Player win rate</h2><div class="modes" id="wins"></div></section>
+    <section><h2>Dash prediction accuracy</h2><p>Adaptive runs only. Each score counts correct guesses out of the dashes that predictor scored.</p>
+      <table><thead><tr><th>Run</th><th>Trained model</th><th>Direction count</th></tr></thead><tbody id="accuracy"></tbody></table>
+      <p id="empty"></p>
+    </section>
+    <footer>Results are saved in this browser.</footer>
+  </main><script type="module" src="./src/results.js"></script>
+</body></html>

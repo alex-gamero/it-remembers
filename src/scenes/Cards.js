@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { SCREEN, COLORS, FONTS } from '../config.js';
-import { Deck, CARDS } from '../systems/Deck.js';
+import { CARDS } from '../systems/Deck.js';
+import { deck, recorder } from '../systems/Session.js';
+import { prepareDialogue } from '../systems/Dialogue.js';
 import { audio } from '../systems/Audio.js';
 
 const CARD_GAP = 68;
@@ -13,7 +15,7 @@ export default class Cards extends Phaser.Scene {
   }
 
   create() {
-    this.deck = new Deck();
+    this.deck = deck;
     this.choices = this.deck.drawChoices();
     this.selected = 1;
     this.isPicking = true;
@@ -84,6 +86,7 @@ export default class Cards extends Phaser.Scene {
     this.selected = index;
     this.refresh();
     const result = this.deck.pick(this.choices[index]);
+    prepareDialogue(recorder, deck);
     audio.play('pick');
     if (result.jackpot === true) audio.play('jackpot');
     if (result.jackpot === false) audio.play('badLuck');

@@ -55,9 +55,9 @@ export default class Hud extends Phaser.Scene {
     }
 
     this.shade = this.add.rectangle(0, 0, SCREEN.width, SCREEN.height, COLORS.black, 0.65).setOrigin(0, 0).setVisible(false);
-    this.bigText = this.add.text(SCREEN.width / 2, 62, '', { ...FONTS.title, fontSize: '16px', color: '#ff2b3d' }).setOrigin(0.5, 0.5).setVisible(false);
-    this.middleText = this.add.text(SCREEN.width / 2, 86, '', FONTS.small).setOrigin(0.5, 0.5).setVisible(false);
-    this.bottomText = this.add.text(SCREEN.width / 2, 108, '', { ...FONTS.small, color: '#8c8c8c' }).setOrigin(0.5, 0.5).setVisible(false);
+    this.bigText = this.add.text(SCREEN.width / 2, 39, '', { ...FONTS.title, fontSize: '16px', color: '#ff2b3d' }).setOrigin(0.5, 0.5).setVisible(false);
+    this.middleText = this.add.text(SCREEN.width / 2, 82, '', { ...FONTS.small, align: 'center', lineSpacing: 3 }).setOrigin(0.5, 0.5).setVisible(false);
+    this.bottomText = this.add.text(SCREEN.width / 2, 124, '', { ...FONTS.small, color: '#8c8c8c' }).setOrigin(0.5, 0.5).setVisible(false);
 
     bus.on('player-health', (health) => {
       this.hearts.forEach((heart, index) => heart.setFrame(index < health ? 0 : 1));
@@ -78,18 +78,26 @@ export default class Hud extends Phaser.Scene {
       this.tweens.add({ targets: alert, alpha: 0, delay: 1400, duration: 300, onComplete: () => alert.destroy() });
     });
     bus.on('player-dead', (info) => {
-      this.showMessage('YOU DIED', `IT REMEMBERS. RUNS LOGGED: ${info.runs}`, 'PRESS SPACE TO PICK A CARD', 700);
+      this.showMessage('YOU DIED', info, 'PRESS SPACE TO PICK A CARD', 700);
     });
     bus.on('boss-dead', (info) => {
-      this.showMessage('MACHINE OFFLINE', `YOU WON ON RUN ${info.runs}`, 'PRESS SPACE TO FIGHT AGAIN', 300);
+      this.showMessage('MACHINE OFFLINE', info, 'PRESS SPACE TO FIGHT AGAIN', 300);
     });
   }
 
-  showMessage(big, middle, bottom, delay) {
+  showMessage(big, run, bottom, delay) {
     this.time.delayedCall(delay, () => {
       this.shade.setVisible(true);
+      const openResults = () => window.location.assign('./results.html?mode=' + run.mode);
+      this.add.text(SCREEN.width / 2, 148, 'V  PLAYTEST RESULTS', FONTS.small)
+        .setOrigin(0.5).setInteractive({ useHandCursor: true }).once('pointerdown', openResults);
+      this.input.keyboard.once('keydown-V', openResults);
       this.bigText.setText(big).setVisible(true);
-      this.middleText.setText(middle).setVisible(true);
+      this.middleText.setText([
+        `${run.mode.toUpperCase()}  /  RUN ${run.run}  /  ${run.seconds}S`,
+        `${run.shots} VOLLEYS   ${run.dashes} DASHES   ${run.hitsTaken} HITS TAKEN`,
+        `BOSS HP LEFT  ${Math.ceil(run.bossHealthLeft)}`,
+      ]).setVisible(true);
       this.bottomText.setText(bottom).setVisible(true);
       this.tweens.add({ targets: this.bottomText, alpha: 0.3, duration: 500, yoyo: true, repeat: -1 });
     });

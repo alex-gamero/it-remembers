@@ -1,5 +1,5 @@
 // Lines the boss says when Gemini is not connected, busy, or over its limit.
-// Later, Gemini writes fresh lines every run and these become the safety net.
+import { linesFor } from './systems/Dialogue.js';
 
 export const FALLBACK_LINES = {
   firstRun: ['NEW USER DETECTED.', 'SHOW ME HOW YOU MOVE.', 'I AM WATCHING.'],
@@ -19,7 +19,7 @@ export const FALLBACK_LINES = {
 };
 
 export function pickLine(group, values = {}) {
-  const options = FALLBACK_LINES[group] || ['...'];
+  const options = linesFor(group) || FALLBACK_LINES[group] || ['...'];
   let line = options[Math.floor(Math.random() * options.length)];
   for (const name of Object.keys(values)) {
     line = line.replace(`{${name}}`, values[name]);

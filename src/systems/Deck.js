@@ -4,7 +4,9 @@
 
 import { PLAYER } from '../config.js';
 
-const STORAGE_KEY = 'it-remembers:deck:v1';
+import { storageKey } from './Study.js';
+
+const STORAGE_KEY = storageKey('deck');
 
 // icon is the frame number in card_icons.png
 export const CARDS = {

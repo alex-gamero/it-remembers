@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { mode } from '../systems/Study.js';
 import { BOSS, FLOOR, COLORS, FONTS } from '../config.js';
 import { bus } from '../bus.js';
 import { pickLine } from '../lines.js';
@@ -94,7 +95,7 @@ export default class Boss {
 
   // Where the boss thinks you will be after your next dash. Falls back to where you are now.
   predictedSpot(player) {
-    const prediction = this.scene.predictor.predictDash();
+    const prediction = this.scene.predictor.predictDash(this.scene.dashContext());
     if (!prediction) return { x: player.x, y: player.y, prediction: null };
     const vector = DIRECTION_VECTORS[prediction.direction];
     const distance = this.scene.playerStats.dashDistance;
@@ -235,7 +236,7 @@ export default class Boss {
   // ---------------------------------------------------------------- (AI) predict: marks where you will dodge, then fires there
   predict(time, player) {
     const spot = this.predictedSpot(player);
-    let label = 'LEARNING...';
+    let label = mode === 'control' ? 'TARGET LOCK' : 'LEARNING...';
     let offset = { x: 0, y: 0 };
     if (spot.prediction) {
       offset = { x: spot.x - player.x, y: spot.y - player.y };

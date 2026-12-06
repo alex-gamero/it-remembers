@@ -9,62 +9,48 @@ Every time you die, the boss remembers how you played and changes how it fights 
 
 > "You always run left. Not this time."
 
-**▶ Play it in your browser:** coming soon on itch.io
-
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Phaser](https://img.shields.io/badge/Phaser_3-1a1a1a?style=for-the-badge&logoColor=white)
-![TensorFlow.js](https://img.shields.io/badge/TensorFlow.js-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini_API-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
-![Web Audio](https://img.shields.io/badge/Web_Audio-ff2b3d?style=for-the-badge&logo=audacity&logoColor=white)
+[Start a fight](#start-a-fight) · [Choose your boss](#choose-your-boss) · [Read your results](#read-your-results) · [Enable Gemini](#enable-gemini-dialogue)
 
 </div>
 
----
+## Start a fight
 
-## Screenshots
-| Phase 1: it predicts your dodge | Phase 2: laser scan |
-|:---:|:---:|
-| <img src="docs/screen-phase1.png" width="420" alt="The Machine firing a ring of bits while marking where the player will dodge" /> | <img src="docs/screen-phase2.png" width="420" alt="Phase 2, the room turns red and two lasers sweep toward the player" /> |
-| **Error popups and viruses** | **Pick a card after you die** |
-| <img src="docs/screen-popups.png" width="420" alt="Error windows falling on the player while viruses crawl out of the boss" /> | <img src="docs/screen-cards.png" width="420" alt="The card screen with Firewall, Split Shot and Long Dash" /> |
-
----
-
-## How it works
-
-1. **You fight.** The game records what you do: which way you dodge, how close you stay, when you attack.
-2. **It learns.** A small machine learning model trains on your moves, right in your browser, and tries to predict what you'll do next.
-3. **It adapts.** On your next run, the boss uses those predictions to counter you.
-4. **It talks.** An LLM writes the boss's lines based on your habits, so it tells you exactly what it noticed.
-5. **You adapt too.** Between runs you draw a random upgrade card, so you have to change your style and the boss has to keep up.
-
-Every player fights their own boss. The model lives in your browser, so no two fights are the same.
-
-## Tech
-
-| Part | Tool |
-|---|---|
-| Game engine | JavaScript + [Phaser 3](https://phaser.io) |
-| Player prediction | [TensorFlow.js](https://www.tensorflow.org/js) |
-| Boss dialogue | [Google Gemini API](https://ai.google.dev/gemini-api/docs) through a serverless function |
-| Pixel art | Aseprite |
-| Music and sound effects | Web Audio API, made with code while the game runs (no audio files) |
-| Hosting | itch.io |
-
-The Gemini API key never ships with the game. It stays in a small serverless function. If Gemini is busy or hits a limit, the boss falls back to lines we wrote ourselves, so the game never breaks.
-
-## Play it locally
-
-You need [Node.js](https://nodejs.org) (the LTS version).
+From the repository folder, run:
 
 ```bash
-npm install     # only the first time
-npm run dev     # opens the game at http://localhost:5173
+npm install
+npm run dev
 ```
 
-Save a file and the game reloads by itself.
+Open the local URL printed in the terminal. Dash to wake The Machine. After a loss, press **Space** and pick one of three upgrade cards. Cards stack until you win. Both modes work with authored dialogue as soon as the game starts.
 
-To make the version that goes on itch.io, run `npm run build` and zip what's inside the `dist` folder.
+## Choose your boss
+
+| | Adaptive boss | Control boss |
+|---|---|---|
+| Open on the game server | `/index.html` | `/index.html?mode=control` |
+| Predict attack | Marks the expected landing spot and shows the predicted direction and confidence when a forecast is available | Shows **Target Lock** and aims at your current position |
+| Dialogue | Optional Gemini lines based on previous fights and cards | Authored lines |
+| Progress | Keeps its own deck and fight history | Keeps a separate deck and fight history |
+
+**What the adaptive boss learns.** After four recorded dashes, it can guess your most frequent direction. Once it has at least 20, a small TensorFlow.js model trains before the next fight, using up to the latest 400 dashes. It considers your previous two dash directions in that run, distance and side relative to the boss, health, and boss phase. Six attacks use the forecast. The percentage shown during **Predict** is the boss’s confidence in that single guess.
+
+## Read your results
+
+The victory or defeat screen shows the mode, run number, elapsed time, volleys fired, dashes, hits taken, and boss HP left. Press **V** or click **Playtest Results** to inspect the fight. You can also open `/results.html` on the same game server.
+
+<img src="docs/screen-results.png" width="680" alt="Playtest results showing the fight recap, adaptive and control win rates, and dash prediction scores" />
+
+*Example with illustrative runs. Your results come from completed fights saved in your browser.*
+
+| On the results page | How to read it |
+|---|---|
+| **Fight recap** | Use the run selector to revisit a victory or defeat in either mode. Boss HP left shows how close you came to winning. |
+| **Player win rate** | Wins divided by completed fights in each mode. Read the fight counts alongside the percentages, especially early in a playtest. |
+| **Dash prediction accuracy** | Compares the trained model with the most-frequent-direction guess on adaptive runs. For example, **7/12** means seven correct predictions out of twelve scored dashes. Each guess is scored before that dash enters memory. **No forecasts** means there was nothing to score. |
+| **Export CSV** | Downloads both modes’ labeled runs, including time to first shot and mean time between volleys in milliseconds. |
+
+For a class playtest, use the same browser and game URL throughout each player’s session. Give each player the same number of runs per mode and alternate which mode players try first. Export the CSV from each browser. Older saves can still train the adaptive boss, but runs saved before mode labels were added are excluded from the comparison.
 
 ## Controls
 
@@ -76,9 +62,20 @@ Made for laptops. No mouse needed.
 | Shoot | Arrow keys (hold two for diagonals) |
 | Dash | Space or Shift |
 | Mute | M |
+| Open results after a fight | V |
 | Pick a card | Arrow keys, then Space |
 
 The boss sleeps until your first dash, and the controls are painted on the floor around you. You can't be hit while dashing. A mouse also works: left click shoots where you point, right click dashes.
+
+## Screenshots
+
+| Phase 1: it predicts your dodge | Phase 2: laser scan |
+|:---:|:---:|
+| <img src="docs/screen-phase1.png" width="420" alt="The Machine firing a ring of bits while marking where the player will dodge" /> | <img src="docs/screen-phase2.png" width="420" alt="Phase 2, the room turns red and two lasers sweep toward the player" /> |
+| **Error popups and viruses** | **Pick a card after you die** |
+| <img src="docs/screen-popups.png" width="420" alt="Error windows falling on the player while viruses crawl out of the boss" /> | <img src="docs/screen-cards.png" width="420" alt="The card screen with Firewall, Split Shot and Long Dash" /> |
+
+---
 
 ## The boss
 
@@ -103,6 +100,39 @@ Every time you die you pick 1 of 3 random cards. Cards stack until you beat the 
 
 Extra Life, Overclock, Big Shot, Split Shot, Long Dash, Quick Dash, Firewall, Shockwave, and `???`: 50% you get two random cards, 50% you start the next run with one heart less.
 
+## Enable Gemini dialogue
+
+1. From the repository folder, copy `.env.example` to `.env.local`. Keep any existing key if the file already exists.
+2. Set the three values below. Replace the placeholder with your private API key and use a model enabled for your Google AI Studio project.
+3. Run `npx vercel dev` from that same folder and open the URL it prints.
+
+```dotenv
+GEMINI_API_KEY=your_private_key_here
+GEMINI_MODELS=gemini-3.1-flash-lite
+VITE_DIALOGUE_URL=/api/boss-lines
+```
+
+**Check it in the game.** In adaptive mode, lose a fight and pick a card. Open the browser console and look for `Run 2 Gemini: gemini-3.1-flash-lite` (the run number and model may differ). This confirms the game received generated lines. The first fight uses authored dialogue.
+
+The server function sends Gemini a short summary of dash counts, recent outcomes, and cards. It asks for a pack of lines for the next run. If a pack is late or unavailable, the fight continues with authored lines. To configure fallback models, list up to three model IDs in `GEMINI_MODELS`, separated by commas in preference order.
+
+### Build and publish
+
+Run `npm test` for the automated checks and `npm run build` for the production game. To upload to itch.io, zip the **contents** of `dist` so that `index.html` sits at the root of the archive.
+
+For live dialogue on itch.io, deploy the function with the two `GEMINI_` variables on the server. Build the game with `VITE_DIALOGUE_URL` set to the full HTTPS function URL. Set `DIALOGUE_ORIGINS` on the function host to the exact origin of the game’s iframe. Keep the API key server-side.
+
+## Tech
+
+| Part | Tool |
+|---|---|
+| Game engine | JavaScript + [Phaser 3](https://phaser.io) |
+| Player prediction | [TensorFlow.js](https://www.tensorflow.org/js) |
+| Boss dialogue | [Google Gemini API](https://ai.google.dev/gemini-api/docs) through a serverless function |
+| Pixel art | Aseprite |
+| Music and sound effects | Web Audio API, made with code while the game runs (no audio files) |
+| Planned game hosting | itch.io |
+
 ## Where things are
 
 | File | What it does |
@@ -116,7 +146,11 @@ Extra Life, Overclock, Big Shot, Split Shot, Long Dash, Quick Dash, Firewall, Sh
 | `src/systems/Deck.js` | The upgrade cards and what each one does |
 | `src/systems/Recorder.js` | Saves how you play in the browser |
 | `src/systems/Audio.js` | The boss theme (both phases) and every sound effect. Volumes are in `src/config.js` |
-| `src/systems/Predictor.js` | Guesses your next dash. The TensorFlow.js model goes here |
+| `src/systems/Predictor.js` | Selects the dash forecast and trains the browser model between fights |
+| `src/systems/DashModel.js` | Trains the TensorFlow.js model and predicts dash directions |
+| `api/boss-lines.js` | Requests and validates Gemini dialogue on the server |
+| `src/systems/Dialogue.js` | Loads a dialogue pack for the next run |
+| `results.html`, `src/results.js`, `src/results.css` | Fight recap, mode comparison, prediction scores, and CSV export |
 | `src/lines.js` | Boss lines for when Gemini isn't available |
 | `docs/` | Logo, screenshots and the itch.io banner (`itch-banner.png`, 960 × 300) |
 | `tools/make_sprites.py` | Draws every sprite. Run it again after changing a color or shape |
@@ -128,10 +162,11 @@ To wipe what the boss remembers and your cards, open the browser console and typ
 - [x] Art direction and boss design
 - [x] Player movement and boss fight
 - [x] Recording player moves
-- [ ] Prediction model (right now the boss just counts your dashes)
-- [ ] Boss dialogue with Gemini (right now it uses the fallback lines)
+- [x] TensorFlow.js dash prediction with a frequency fallback
+- [x] Gemini dialogue endpoint with per-run packs and authored fallback lines
 - [x] Upgrade cards
 - [x] Music and sound effects
+- [x] Control mode, end-of-fight recap, playtest results, and CSV export
 - [ ] Publish on itch.io
 
 ## Team
