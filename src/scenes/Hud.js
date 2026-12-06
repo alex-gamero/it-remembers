@@ -100,17 +100,11 @@ export default class Hud extends Phaser.Scene {
   showRecap(run) {
     const minutes = Math.floor(run.seconds / 60);
     const seconds = String(run.seconds % 60).padStart(2, '0');
-    const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 'S'}`;
-    const lines = [
-      `WON ON RUN ${run.run}  /  TIME ${minutes}:${seconds}`,
-      `${plural(run.dashes, 'DASH').replace('DASHS', 'DASHES')}   ${plural(run.hitsTaken, 'HIT')} TAKEN`,
-    ];
-    if (run.modelPredictions) lines.push(`IT GUESSED ${run.modelCorrect} OF ${run.modelPredictions} DODGES`);
-    this.bigText.setY(42);
-    this.middleText.setY(76).setText(lines).setVisible(true);
-    this.bottomText.setY(124);
+    this.bigText.setY(58);
+    this.middleText.setY(80).setText(`WON ON RUN ${run.run}  /  TIME ${minutes}:${seconds}`).setVisible(true);
+    this.bottomText.setY(116);
     const openResults = () => window.location.assign('./results.html');
-    this.add.text(SCREEN.width / 2, 106, 'V  SEE WHAT IT LEARNED', FONTS.small)
+    this.add.text(SCREEN.width / 2, 98, 'V  SEE WHAT IT LEARNED', FONTS.small)
       .setOrigin(0.5).setInteractive({ useHandCursor: true }).once('pointerdown', openResults);
     this.input.keyboard.once('keydown-V', openResults);
   }

@@ -70,9 +70,9 @@ export default class Game extends Phaser.Scene {
     this.keys.R.on('down', () => this.continueAfterRun());
     this.keys.ENTER.on('down', () => this.continueAfterRun());
     this.input.mouse.disableContextMenu();
+    // Clicks never skip the end screens. Only the keys the screen names do.
     this.input.on('pointerdown', (pointer) => {
       if (pointer.rightButtonDown()) this.dashRequested = true;
-      this.continueAfterRun();
     });
 
     // The HUD is its own scene so it stays still while the camera moves.
