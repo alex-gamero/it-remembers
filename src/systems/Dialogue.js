@@ -1,5 +1,4 @@
 import { CARDS } from './Deck.js';
-import { mode } from './Study.js';
 import { cleanPack } from '../../shared/dialogue.js';
 
 let requestedRun;
@@ -22,7 +21,7 @@ export async function prepareDialogue(recorder, deck, endpoint = import.meta.env
   if (requestedRun === run) return;
   requestedRun = run;
   currentPack = null;
-  if (run === 1 || mode === 'control' || !endpoint) return;
+  if (run === 1 || !endpoint) return;
   try {
     const response = await fetch(endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

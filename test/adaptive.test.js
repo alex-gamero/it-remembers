@@ -31,7 +31,6 @@ test('train between runs, then score an unseen dash against model and counting b
   const second = recorder.memory.runHistory[1];
   assert.equal(second.modelCorrect, 0);
   assert.equal(second.modelPredictions, 1);
-  assert.equal(second.mode, 'adaptive');
   assert.equal(second.meanShotIntervalMs, null);
   predictor.model.dispose();
 });

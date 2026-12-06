@@ -3,9 +3,7 @@ import { forgetDeck } from './Deck.js';
 // Saves how the player plays, so the boss can remember it next run.
 // Raw observations stay in localStorage. Dialogue uses a short aggregate summary.
 
-import { mode, storageKey } from './Study.js';
-
-const STORAGE_KEY = storageKey('memory');
+const STORAGE_KEY = 'it-remembers:memory:v1';
 const MAX_SAVED_DASHES = 400;
 
 function emptyMemory() {
@@ -82,7 +80,6 @@ export class Recorder {
       seconds: Math.round((Date.now() - this.currentRun.startedAt) / 1000),
       dashes: this.currentRun.dashes,
       shots: this.currentRun.shots,
-      mode,
       firstShotMs: this.currentRun.firstShotMs,
       meanShotIntervalMs: this.currentRun.shots > 1
         ? Math.round((this.currentRun.lastShotMs - this.currentRun.firstShotMs) / (this.currentRun.shots - 1)) : null,

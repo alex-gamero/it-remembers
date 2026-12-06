@@ -1,5 +1,3 @@
-import { mode } from './Study.js';
-
 const MINIMUM_DASHES = 4;
 
 export const DIRECTION_VECTORS = {
@@ -17,7 +15,7 @@ export class Predictor {
 
   async trainBetweenRuns() {
     const history = this.recorder.memory.dashes;
-    if (mode === 'control' || history.length < 20) return;
+    if (history.length < 20) return;
     try {
       const { trainDashModel } = await import('./DashModel.js');
       const next = await trainDashModel(history);
@@ -40,7 +38,6 @@ export class Predictor {
   }
 
   predictDash(context) {
-    if (mode === 'control') return null;
     return this.modelPrediction(context) ?? this.countPrediction();
   }
 

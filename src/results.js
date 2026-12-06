@@ -1,17 +1,13 @@
-import { mode, storageKey } from './systems/Study.js';
-
-function loadRuns(condition) {
+function loadRuns() {
   try {
-    const memory = JSON.parse(localStorage.getItem(storageKey('memory', condition)));
-    return (memory?.runHistory ?? []).filter(run => run.mode === condition);
+    const memory = JSON.parse(localStorage.getItem('it-remembers:memory:v1'));
+    return memory?.runHistory ?? [];
   } catch {
     return [];
   }
 }
 
-const adaptive = loadRuns('adaptive');
-const control = loadRuns('control');
-const all = [...adaptive, ...control];
+const all = loadRuns();
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -26,13 +22,9 @@ function accuracy(correct, total) {
 
 function drawRecap(run) {
   document.querySelector('#outcome').textContent = run.won ? 'Machine offline' : 'Player defeated';
-  const description = [run.mode === 'adaptive' ? 'Adaptive boss' : 'Control boss', 'Run ' + run.run];
-  if (run.mode === 'adaptive') {
-    description.push(run.modelPredictions
-      ? 'Model predicted ' + run.modelCorrect + ' of ' + run.modelPredictions + ' scored dashes.'
-      : 'No model forecasts scored this run.');
-  }
-  document.querySelector('#detail').textContent = description.join(' · ');
+  document.querySelector('#detail').textContent = ['Run ' + run.run, run.modelPredictions
+    ? 'Model predicted ' + run.modelCorrect + ' of ' + run.modelPredictions + ' scored dashes.'
+    : 'No model forecasts scored this run.'].join(' · ');
   const stats = document.querySelector('#stats');
   stats.replaceChildren();
   for (const [label, value] of [
@@ -48,32 +40,21 @@ function drawRecap(run) {
 const picker = document.querySelector('#run');
 if (all.length) {
   document.querySelector('#picker').hidden = false;
-  for (const condition of ['adaptive', 'control']) {
-    const group = element('optgroup');
-    group.label = condition === 'adaptive' ? 'Adaptive boss' : 'Control boss';
-    const runs = condition === 'adaptive' ? adaptive : control;
-    for (const run of runs.slice().reverse()) {
-      const option = new Option(group.label.split(' ')[0] + ' #' + run.run, condition + '-' + run.run);
-      group.append(option);
-    }
-    if (runs.length) picker.append(group);
-  }
-  const latest = (mode === 'control' ? control : adaptive).at(-1) ?? all.at(-1);
-  picker.value = latest.mode + '-' + latest.run;
+  for (const run of all.slice().reverse()) picker.append(new Option('Run #' + run.run, String(run.run)));
+  const latest = all.at(-1);
+  picker.value = String(latest.run);
   drawRecap(latest);
-  picker.onchange = () => drawRecap(all.find(run => run.mode + '-' + run.run === picker.value));
+  picker.onchange = () => drawRecap(all.find(run => String(run.run) === picker.value));
 }
 
-for (const [label, runs] of [['Adaptive boss', adaptive], ['Control boss', control]]) {
-  const wins = runs.filter(run => run.won).length;
-  const panel = element('div', undefined, 'mode');
-  panel.append(element('b', label), element('strong', runs.length ? accuracy(wins, runs.length) : '—'),
-    element('small', runs.length ? wins + ' wins / ' + runs.length + ' fights' : 'No completed fights'));
-  document.querySelector('#wins').append(panel);
-}
+const wins = all.filter(run => run.won).length;
+const panel = element('div', undefined, 'mode');
+panel.append(element('b', 'Player win rate'), element('strong', all.length ? accuracy(wins, all.length) : '—'),
+  element('small', all.length ? wins + (wins === 1 ? ' win / ' : ' wins / ') + all.length + (all.length === 1 ? ' fight' : ' fights') : 'No completed fights'));
+document.querySelector('#wins').append(panel);
 
 const table = document.querySelector('#accuracy');
-for (const run of adaptive.slice().reverse()) {
+for (const run of all.slice().reverse()) {
   const row = table.insertRow();
   row.insertCell().textContent = '#' + run.run;
   for (const name of ['model', 'count']) {
@@ -93,12 +74,12 @@ for (const run of adaptive.slice().reverse()) {
     cell.append(track);
   }
 }
-if (!adaptive.length) document.querySelector('#empty').textContent = 'Complete an adaptive fight to see prediction scores.';
+if (!all.length) document.querySelector('#empty').textContent = 'Finish a fight to see prediction scores.';
 
 const button = document.querySelector('#export');
 button.disabled = !all.length;
 button.onclick = () => {
-  const fields = ['mode', 'run', 'won', 'seconds', 'bossHealthLeft', 'dashes', 'shots', 'hitsTaken',
+  const fields = ['run', 'won', 'seconds', 'bossHealthLeft', 'dashes', 'shots', 'hitsTaken',
     'firstShotMs', 'meanShotIntervalMs', 'modelCorrect', 'modelPredictions', 'countCorrect', 'countPredictions'];
   const rows = all.map(run => fields.map(key => run[key] ?? '').join(','));
   const url = URL.createObjectURL(new Blob([[fields.join(','), ...rows].join('\r\n')], { type: 'text/csv' }));

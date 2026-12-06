@@ -15,13 +15,13 @@
     <section class="recap">
       <div class="portrait"><img src="./docs/logo.png" alt="The Machine"></div>
       <div class="readout"><div class="section-head"><h2>Fight recap</h2><label id="picker" hidden>Run <select id="run"></select></label></div>
-        <h3 id="outcome">No fights logged</h3><p id="detail">Finish a fight in either mode to record your first result.</p>
+        <h3 id="outcome">No fights logged</h3><p id="detail">Finish a fight to record your first result.</p>
         <dl id="stats"></dl>
       </div>
     </section>
-    <nav aria-label="Start a fight"><a href="./index.html">Play adaptive boss</a><a href="./index.html?mode=control">Play control boss</a></nav>
-    <section><h2>Player win rate</h2><div class="modes" id="wins"></div></section>
-    <section><h2>Dash prediction accuracy</h2><p>Adaptive runs only. Each score counts correct guesses out of the dashes that predictor scored.</p>
+    <nav aria-label="Start a fight"><a href="./index.html">Back to the fight</a></nav>
+    <section><div class="modes" id="wins"></div></section>
+    <section><h2>Dash prediction accuracy</h2><p>Each score counts correct guesses out of the dashes that predictor scored.</p>
       <table><thead><tr><th>Run</th><th>Trained model</th><th>Direction count</th></tr></thead><tbody id="accuracy"></tbody></table>
       <p id="empty"></p>
     </section>

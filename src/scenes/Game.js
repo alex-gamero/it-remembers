@@ -5,7 +5,6 @@ import { pickLine } from '../lines.js';
 import Player from '../entities/Player.js';
 import Boss from '../entities/Boss.js';
 import { recorder, predictor, deck } from '../systems/Session.js';
-import { mode } from '../systems/Study.js';
 import { prepareDialogue } from '../systems/Dialogue.js';
 import { CARDS } from '../systems/Deck.js';
 import { audio } from '../systems/Audio.js';
@@ -95,7 +94,6 @@ export default class Game extends Phaser.Scene {
   }
 
   openingLine(cursed) {
-    if (mode === 'control') return pickLine('firstRun');
     if (cursed) return pickLine('curse');
     if (this.recorder.runs === 0) return pickLine('firstRun');
     const lastCard = this.deck.lastCard;
