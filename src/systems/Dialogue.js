@@ -25,7 +25,7 @@ export async function prepareDialogue(recorder, deck, endpoint = import.meta.env
   try {
     const response = await fetch(endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(buildSummary(recorder, deck)), signal: AbortSignal.timeout(8000),
+      body: JSON.stringify(buildSummary(recorder, deck)), signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw new Error('Dialogue unavailable');
     const data = await response.json();

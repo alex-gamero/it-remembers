@@ -77,7 +77,7 @@ export default {
 
     const models = (process.env.GEMINI_MODELS || '').split(',').map(id => id.trim())
       .filter(id => /^[a-zA-Z0-9._-]+$/.test(id)).slice(0, 3);
-    const deadline = Date.now() + 7000;
+    const deadline = Date.now() + 9000;
     if (process.env.GEMINI_API_KEY) {
       for (const [index, model] of models.entries()) {
         try {
