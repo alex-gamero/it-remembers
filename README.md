@@ -9,7 +9,7 @@ Every time you die, the boss remembers how you played and changes how it fights 
 
 > "You always run left. Not this time."
 
-**▶ Play it in your browser:** coming soon on itch.io
+**▶ Play it in your browser:** [lexito-gamerito.itch.io/it-remembers](https://lexito-gamerito.itch.io/it-remembers)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Phaser](https://img.shields.io/badge/Phaser_3-1a1a1a?style=for-the-badge&logoColor=white)
