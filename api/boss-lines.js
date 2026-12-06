@@ -39,10 +39,15 @@ async function generate(model, summary, signal) {
       generationConfig: { responseMimeType: 'application/json' },
     }),
   });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    console.warn('Gemini', model, 'returned', response.status, (await response.text()).slice(0, 300));
+    return null;
+  }
   const result = await response.json();
   const parts = result.candidates?.[0]?.content?.parts ?? [];
-  return cleanPack(JSON.parse(parts.filter(part => !part.thought).map(part => part.text).join('')));
+  const pack = cleanPack(JSON.parse(parts.filter(part => !part.thought).map(part => part.text).join('')));
+  if (!pack) console.warn('Gemini', model, 'sent no usable lines');
+  return pack;
 }
 
 export default {
@@ -81,7 +86,10 @@ export default {
           const signal = AbortSignal.timeout(Math.ceil(remaining / (models.length - index)));
           const lines = await generate(model, summary, signal);
           if (lines) return Response.json({ model, lines }, { headers });
-        } catch { /* Try the next configured model on timeout, network failure or invalid output. */ }
+        } catch (error) {
+          // Try the next configured model on timeout, network failure or invalid output.
+          console.warn('Gemini', model, 'failed:', error.name, error.message);
+        }
       }
     }
     return new Response(null, { status: 503, headers });
